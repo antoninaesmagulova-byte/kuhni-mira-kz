@@ -55,6 +55,7 @@
         <a href="#why">Почему мы</a>
         <a href="#antonina">Антонина</a>
         <a href="#works">Мебель</a>
+        <a href="#calculator">Калькулятор</a>
         <a href="#materials">Материалы</a>
         <a href="#reviews">Отзывы</a>
         <a href="#contacts">Связь</a>
@@ -92,6 +93,7 @@
             >
               Написать в WhatsApp
             </a>
+            <a class="button button-light" href="#calculator">Рассчитать стоимость</a>
           </div>
         </div>
 
@@ -172,6 +174,64 @@
             <img src="assets/client-tv-luxury.jpeg" alt="Интерьерные панели и ТВ-зона с подсветкой" />
             <figcaption>Панели и фасады</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section class="section calculator" id="calculator" aria-labelledby="calculator-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Калькулятор кухни</p>
+          <h2 id="calculator-title">Ваш проект. Первый ориентир по стоимости.</h2>
+          <p class="calculator-intro">Выберите планировку, размеры и материалы. Расчёт обновляется сразу.</p>
+        </div>
+
+        <div class="calculator-layout">
+          <form class="calculator-form reveal" id="kitchen-calculator" novalidate>
+            <fieldset class="calculator-group">
+              <legend><span>01</span> Планировка и размеры</legend>
+              <div class="calculator-choices layout-choices" id="calc-layouts"></div>
+              <div class="calculator-dimensions" id="calc-dimensions"></div>
+              <p class="calculator-field-note">Длина каждой стороны по стене, в сантиметрах.</p>
+            </fieldset>
+
+            <fieldset class="calculator-group">
+              <legend><span>02</span> Фасады</legend>
+              <div class="calculator-choices facade-choices" id="calc-facades"></div>
+            </fieldset>
+
+            <fieldset class="calculator-group">
+              <legend><span>03</span> Цвет фасадов</legend>
+              <div class="calculator-choices color-choices" id="calc-colors"></div>
+            </fieldset>
+
+            <fieldset class="calculator-group">
+              <legend><span>04</span> Столешница и фурнитура</legend>
+              <p class="calculator-label">Материал столешницы</p>
+              <div class="calculator-choices material-choices" id="calc-countertops" role="radiogroup" aria-label="Материал столешницы"></div>
+              <p class="calculator-label">Фурнитура</p>
+              <div class="calculator-choices material-choices" id="calc-hardware" role="radiogroup" aria-label="Фурнитура"></div>
+            </fieldset>
+
+            <fieldset class="calculator-group">
+              <legend><span>05</span> Дополнительные опции</legend>
+              <div class="calculator-extras" id="calc-extras"></div>
+            </fieldset>
+          </form>
+
+          <aside class="calculator-result reveal" aria-labelledby="calc-result-title">
+            <div class="calculator-result-top">
+              <p class="eyebrow">Предварительный расчёт</p>
+              <h3 id="calc-result-title">Ваша кухня</h3>
+              <div class="calculator-price" id="calc-total" aria-live="polite">—</div>
+              <p class="calculator-disclaimer">Демонстрационные цены. Точная стоимость после замера и согласования проекта.</p>
+            </div>
+            <div class="calculator-summary">
+              <h4>Комплектация</h4>
+              <dl id="calc-summary"></dl>
+            </div>
+            <p class="calculator-error" id="calc-error" role="alert" hidden></p>
+            <a class="button button-primary calculator-submit" id="calc-whatsapp" href="https://wa.me/77025630603" target="_blank" rel="noopener noreferrer">Отправить расчёт в WhatsApp</a>
+            <p class="calculator-privacy">Откроется WhatsApp с готовым сообщением. Отправка только после вашего подтверждения.</p>
+          </aside>
         </div>
       </section>
 
@@ -267,5 +327,7 @@
     </footer>
 
     <script src="script.js"></script>
+    <script src="calculator-config.js"></script>
+    <script src="calculator.js"></script>
   </body>
 </html>
