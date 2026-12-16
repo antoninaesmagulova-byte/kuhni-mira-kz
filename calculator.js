@@ -170,9 +170,10 @@
       hardware: moduleCount * hardware.perModule,
       extras: extras.reduce((sum, item) => sum + item.total, 0),
     };
-    const rawTotal = Object.values(parts).reduce((sum, value) => sum + value, 0);
+    const subtotal = Object.values(parts).reduce((sum, value) => sum + value, 0);
+    const rawTotal = subtotal * config.priceMultiplier + config.deliveryPrice;
     const total = Math.round(rawTotal / config.roundTo) * config.roundTo;
-    return { layout, facade, countertop, hardware, extras, lengthM, moduleCount, countertopPieces, parts, total };
+    return { layout, facade, countertop, hardware, extras, lengthM, moduleCount, countertopPieces, parts, subtotal, total };
   }
 
   function summaryRow(label, value) {
@@ -194,6 +195,9 @@
       `Столешница: ${quote.countertop.label}${quote.countertopPieces ? `, ${quote.countertopPieces} шт.` : ""}`,
       `Фурнитура: ${quote.hardware.label}`,
       `Дополнительные опции: ${selectedExtras.length ? selectedExtras.join(", ") : "нет"}`,
+      `Сумма позиций: ${money(quote.subtotal)}`,
+      `Коэффициент: ×${config.priceMultiplier}`,
+      `Доставка по Уральску: ${money(config.deliveryPrice)}`,
       `Предварительный ориентир (часть ставок демонстрационная): ${money(quote.total)}`,
       "Стоимость модулей, фурнитуры и некоторых опций пока рассчитана по демонстрационным ставкам. Точная стоимость после замера и согласования проекта; доставка за пределы Уральска рассчитывается отдельно.",
     ].join("\n");
@@ -233,6 +237,9 @@
       summaryRow("Столешница", `${quote.countertop.label}${quote.countertopPieces ? ` · ${quote.countertopPieces} шт.` : ""}`),
       summaryRow("Фурнитура", quote.hardware.label),
       summaryRow("Дополнительно", extrasText),
+      summaryRow("Сумма позиций", money(quote.subtotal)),
+      summaryRow("Коэффициент", `×${config.priceMultiplier}`),
+      summaryRow("Доставка по Уральску", money(config.deliveryPrice)),
     );
     link.href = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(whatsappText(quote))}`;
     link.removeAttribute("aria-disabled");

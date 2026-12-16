@@ -2,7 +2,9 @@
 window.KITCHEN_CALCULATOR_PRICES = {
   currency: "KZT",
   currencySymbol: "₸",
-  roundTo: 1000,
+  roundTo: 1,
+  priceMultiplier: 2,
+  deliveryPrice: 12000,
   whatsapp: "77025630603",
   moduleWidthCm: 60, // Demo estimate of module count; replace with actual module schedule.
   basePerModule: 49200, // Demo carcass/assembly rate, not an approved company price.
