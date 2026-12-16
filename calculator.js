@@ -13,8 +13,7 @@
     layout: "straight",
     dimensions: { ...config.dimensions.defaultsCm },
     facade: "film",
-    color: "milk",
-    countertop: "ldsp",
+    countertop: "ldsp3",
     hardware: "dtc",
     extras: Object.fromEntries(config.extras.map((item) => [item.id, item.type === "count" ? 0 : false])),
   };
@@ -58,7 +57,6 @@
     const groups = [
       ["#calc-layouts", "layout", config.layouts, "layout"],
       ["#calc-facades", "facade", config.facades, "facade"],
-      ["#calc-colors", "color", config.colors, "color"],
       ["#calc-countertops", "countertop", config.countertops, "material"],
       ["#calc-hardware", "hardware", config.hardware, "material"],
     ];
@@ -136,10 +134,9 @@
   function calculate(current = state) {
     const layout = find(config.layouts, current.layout);
     const facade = find(config.facades, current.facade);
-    const color = find(config.colors, current.color);
     const countertop = find(config.countertops, current.countertop);
     const hardware = find(config.hardware, current.hardware);
-    if (!layout || !facade || !color || !countertop || !hardware) return { error: "Выберите параметры кухни." };
+    if (!layout || !facade || !countertop || !hardware) return { error: "Выберите параметры кухни." };
 
     for (const side of layout.sides) {
       const cm = Number(current.dimensions[side]);
@@ -160,17 +157,22 @@
 
     const lengthCm = layout.sides.reduce((sum, side) => sum + Number(current.dimensions[side]), 0);
     const lengthM = lengthCm / 100;
+    // Module count is provisional until the company supplies its actual module schedule.
+    const moduleCount = layout.sides.reduce((sum, side) =>
+      sum + Math.ceil(Number(current.dimensions[side]) / config.moduleWidthCm), 0);
+    const countertopPieces = countertop.pieceMeters
+      ? layout.sides.reduce((sum, side) => sum + Math.ceil(Number(current.dimensions[side]) / 100 / countertop.pieceMeters), 0)
+      : 0;
     const parts = {
-      base: Math.round(lengthM * config.basePerMeter),
-      facade: Math.round(lengthM * facade.perMeter * color.multiplier),
-      countertop: Math.round(lengthM * countertop.perMeter),
-      hardware: Math.round(lengthM * hardware.perMeter),
-      layout: layout.surcharge,
+      base: moduleCount * config.basePerModule,
+      facade: moduleCount * facade.perModule,
+      countertop: countertop.pieceMeters ? countertopPieces * countertop.price : Math.round(lengthM * countertop.perMeter),
+      hardware: moduleCount * hardware.perModule,
       extras: extras.reduce((sum, item) => sum + item.total, 0),
     };
     const rawTotal = Object.values(parts).reduce((sum, value) => sum + value, 0);
     const total = Math.round(rawTotal / config.roundTo) * config.roundTo;
-    return { layout, facade, color, countertop, hardware, extras, lengthM, parts, total };
+    return { layout, facade, countertop, hardware, extras, lengthM, moduleCount, countertopPieces, parts, total };
   }
 
   function summaryRow(label, value) {
@@ -187,14 +189,13 @@
     return [
       "Здравствуйте! Хочу обсудить кухню по предварительному расчёту с сайта «Кухни мира».",
       `Планировка: ${quote.layout.label}`,
-      `Размеры: ${dimensions} (общая длина ${meters(quote.lengthM)} м)`,
+      `Размеры: ${dimensions} (общая длина ${meters(quote.lengthM)} м, ориентировочно ${quote.moduleCount} модулей)`,
       `Фасады: ${quote.facade.label}`,
-      `Цвет фасадов: ${quote.color.label}`,
-      `Столешница: ${quote.countertop.label}`,
+      `Столешница: ${quote.countertop.label}${quote.countertopPieces ? `, ${quote.countertopPieces} шт.` : ""}`,
       `Фурнитура: ${quote.hardware.label}`,
       `Дополнительные опции: ${selectedExtras.length ? selectedExtras.join(", ") : "нет"}`,
-      `Предварительная стоимость по демонстрационным ценам: ${money(quote.total)}`,
-      "Понимаю, что точная стоимость определяется после замера и согласования проекта.",
+      `Предварительный ориентир (часть ставок демонстрационная): ${money(quote.total)}`,
+      "Стоимость модулей, фурнитуры и некоторых опций пока рассчитана по демонстрационным ставкам. Точная стоимость после замера и согласования проекта; доставка за пределы Уральска рассчитывается отдельно.",
     ].join("\n");
   }
 
@@ -227,9 +228,9 @@
       summaryRow("Планировка", quote.layout.label),
       summaryRow("Размеры", quote.layout.sides.map((side) => `${side} ${state.dimensions[side]} см`).join(" · ")),
       summaryRow("Общая длина", `${meters(quote.lengthM)} м`),
+      summaryRow("Ориентировочно модулей", String(quote.moduleCount)),
       summaryRow("Фасады", quote.facade.label),
-      summaryRow("Цвет", quote.color.label),
-      summaryRow("Столешница", quote.countertop.label),
+      summaryRow("Столешница", `${quote.countertop.label}${quote.countertopPieces ? ` · ${quote.countertopPieces} шт.` : ""}`),
       summaryRow("Фурнитура", quote.hardware.label),
       summaryRow("Дополнительно", extrasText),
     );
