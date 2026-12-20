@@ -8,6 +8,7 @@
   const $ = (selector) => document.querySelector(selector);
   const money = (value) => `${new Intl.NumberFormat("ru-RU").format(value)} ${config.currencySymbol}`;
   const meters = (value) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value);
+  const multiplier = () => new Intl.NumberFormat("ru-RU").format(config.priceMultiplier);
   const find = (items, id) => items.find((item) => item.id === id);
   const state = {
     layout: "straight",
@@ -126,7 +127,9 @@
       plus.dataset.direction = "1";
       plus.setAttribute("aria-label", `Увеличить: ${item.label}`);
       controls.append(minus, input, plus);
-      row.append(label, element("span", "extra-unit-price", `${money(item.price)} / шт.`), controls);
+      row.append(label);
+      if (!item.hideUnitPrice) row.append(element("span", "extra-unit-price", `${money(item.price)} / шт.`));
+      row.append(controls);
       return row;
     }));
   }
@@ -196,7 +199,7 @@
       `Фурнитура: ${quote.hardware.label}`,
       `Дополнительные опции: ${selectedExtras.length ? selectedExtras.join(", ") : "нет"}`,
       `Сумма позиций: ${money(quote.subtotal)}`,
-      `Коэффициент: ×${config.priceMultiplier}`,
+      `Коэффициент: ×${multiplier()}`,
       `Доставка по Уральску: ${money(config.deliveryPrice)}`,
       `Предварительный ориентир (часть ставок демонстрационная): ${money(quote.total)}`,
       "Стоимость модулей, фурнитуры и некоторых опций пока рассчитана по демонстрационным ставкам. Точная стоимость после замера и согласования проекта; доставка за пределы Уральска рассчитывается отдельно.",
@@ -238,7 +241,7 @@
       summaryRow("Фурнитура", quote.hardware.label),
       summaryRow("Дополнительно", extrasText),
       summaryRow("Сумма позиций", money(quote.subtotal)),
-      summaryRow("Коэффициент", `×${config.priceMultiplier}`),
+      summaryRow("Коэффициент", `×${multiplier()}`),
       summaryRow("Доставка по Уральску", money(config.deliveryPrice)),
     );
     link.href = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(whatsappText(quote))}`;
