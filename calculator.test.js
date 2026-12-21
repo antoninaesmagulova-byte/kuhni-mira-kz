@@ -40,6 +40,10 @@ test("preliminary calculation uses modules and whole countertop pieces", () => {
   assert.equal(calculator.calculate().moduleCount, 5);
   assert.equal(calculator.calculate().subtotal, 493000);
   assert.equal(calculator.calculate().total, 899400);
+  const ldsp = calculator.getState();
+  ldsp.facade = "ldsp";
+  assert.equal(calculator.calculate(ldsp).parts.facade, 75000);
+  assert.equal(calculator.calculate(ldsp).total, 809400);
 
   const corner = calculator.getState();
   corner.layout = "corner";
@@ -69,7 +73,7 @@ test("known extras and WhatsApp summary match the selected configuration", () =>
   assert.equal(quote.extras.find((item) => item.id === "drawers").label, "Выдвижной ящик");
   const message = calculator.whatsappText(calculator.calculate());
   assert.match(message, /демонстрационн/);
-  assert.match(message, /Коэффициент: ×1,8/);
-  assert.match(message, /Доставка по Уральску: 12\s000 ₸/);
+  assert.match(message, /Предварительная стоимость: 899\s400 ₸/);
+  assert.doesNotMatch(message, /Коэффициент:|Сумма позиций:|Доставка по Уральску:/);
   assert.doesNotMatch(message, /Цвет фасадов:|Вырез под мойку|отходов/);
 });

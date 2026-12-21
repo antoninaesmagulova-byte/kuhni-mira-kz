@@ -8,7 +8,6 @@
   const $ = (selector) => document.querySelector(selector);
   const money = (value) => `${new Intl.NumberFormat("ru-RU").format(value)} ${config.currencySymbol}`;
   const meters = (value) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value);
-  const multiplier = () => new Intl.NumberFormat("ru-RU").format(config.priceMultiplier);
   const find = (items, id) => items.find((item) => item.id === id);
   const state = {
     layout: "straight",
@@ -193,16 +192,13 @@
     return [
       "Здравствуйте! Хочу обсудить кухню по предварительному расчёту с сайта «Кухни мира».",
       `Планировка: ${quote.layout.label}`,
-      `Размеры: ${dimensions} (общая длина ${meters(quote.lengthM)} м, ориентировочно ${quote.moduleCount} модулей)`,
+      `Размеры: ${dimensions} (общая длина ${meters(quote.lengthM)} м)`,
       `Фасады: ${quote.facade.label}`,
       `Столешница: ${quote.countertop.label}${quote.countertopPieces ? `, ${quote.countertopPieces} шт.` : ""}`,
       `Фурнитура: ${quote.hardware.label}`,
       `Дополнительные опции: ${selectedExtras.length ? selectedExtras.join(", ") : "нет"}`,
-      `Сумма позиций: ${money(quote.subtotal)}`,
-      `Коэффициент: ×${multiplier()}`,
-      `Доставка по Уральску: ${money(config.deliveryPrice)}`,
-      `Предварительный ориентир (часть ставок демонстрационная): ${money(quote.total)}`,
-      "Стоимость модулей, фурнитуры и некоторых опций пока рассчитана по демонстрационным ставкам. Точная стоимость после замера и согласования проекта; доставка за пределы Уральска рассчитывается отдельно.",
+      `Предварительная стоимость: ${money(quote.total)}`,
+      "Часть ставок пока демонстрационная. Точная стоимость после замера и согласования проекта; выезд за пределы Уральска рассчитывается отдельно.",
     ].join("\n");
   }
 
@@ -235,14 +231,10 @@
       summaryRow("Планировка", quote.layout.label),
       summaryRow("Размеры", quote.layout.sides.map((side) => `${side} ${state.dimensions[side]} см`).join(" · ")),
       summaryRow("Общая длина", `${meters(quote.lengthM)} м`),
-      summaryRow("Ориентировочно модулей", String(quote.moduleCount)),
       summaryRow("Фасады", quote.facade.label),
       summaryRow("Столешница", `${quote.countertop.label}${quote.countertopPieces ? ` · ${quote.countertopPieces} шт.` : ""}`),
       summaryRow("Фурнитура", quote.hardware.label),
       summaryRow("Дополнительно", extrasText),
-      summaryRow("Сумма позиций", money(quote.subtotal)),
-      summaryRow("Коэффициент", `×${multiplier()}`),
-      summaryRow("Доставка по Уральску", money(config.deliveryPrice)),
     );
     link.href = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(whatsappText(quote))}`;
     link.removeAttribute("aria-disabled");

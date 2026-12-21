@@ -15,7 +15,7 @@ window.KITCHEN_CALCULATOR_PRICES = {
   ],
   dimensions: { minCm: 120, maxCm: 800, stepCm: 1, defaultsCm: { A: 300, B: 200, C: 200 } },
   facades: [
-    { id: "ldsp", label: "ЛДСП", detail: "Практичная фактура", swatch: "#c2aa89", perModule: 18000 },
+    { id: "ldsp", label: "ЛДСП", detail: "Практичная фактура", swatch: "#c2aa89", perModule: 15000 },
     { id: "film", label: "МДФ в плёнке", detail: "Мягкая матовая поверхность", swatch: "#ddd7ca", perModule: 25000 },
     { id: "enamel", label: "МДФ в эмали", detail: "Ровный цвет и фрезеровка", swatch: "#a5a9a0", perModule: 45000 },
   ],
